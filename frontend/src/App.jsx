@@ -8,6 +8,7 @@ function App() {
   const [answer, setAnswer] = useState("");
 
   const askQuestion = async () => {
+    setAnswer("");
     try {
       const response = await axios.post(`${API_URL}/generate`, {
         question,
