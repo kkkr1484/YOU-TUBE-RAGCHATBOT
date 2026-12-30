@@ -8,6 +8,7 @@ const app = express();
 app.use(
   cors({
     origin: [
+      "https://you-tube-ragchatbot.netlify.app",
       "https://rococo-dragon-7d7cf5.netlify.app",
       "http://localhost:5173",
       "http://localhost:3000"
