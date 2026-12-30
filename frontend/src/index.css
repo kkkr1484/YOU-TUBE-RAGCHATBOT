@@ -1,14 +1,16 @@
 :root {
-  --bg: #0f1117;
-  --surface: #171a23;
-  --surface-2: #1f2430;
-  --border: #2c3344;
-  --text: #e6eaf2;
-  --muted: #98a2b3;
-  --accent: #8b5cf6;
-  --accent-hover: #7c3aed;
-  --success: #22c55e;
-  --danger: #f87171;
+  --bg: #f5ebe0;
+  --bg-blush: #ebd1cd;
+  --bg-nude: #f2dfd6;
+  --surface: rgba(255, 250, 247, 0.88);
+  --surface-2: #f6ebe6;
+  --border: #dfcac3;
+  --text: #2e2224;
+  --muted: #6f5b5d;
+  --accent: #b56576;
+  --accent-hover: #9a4f60;
+  --success: #2f7a4d;
+  --danger: #b43c47;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -20,12 +22,19 @@
 
 body {
   margin: 0;
-  background: radial-gradient(circle at top, #1b1730 0%, var(--bg) 55%);
   min-height: 100vh;
+  color: var(--text);
+  background: linear-gradient(
+    135deg,
+    var(--bg) 0%,
+    var(--bg-nude) 45%,
+    var(--bg-blush) 100%
+  );
+  background-attachment: fixed;
 }
 
 a {
-  color: #a78bfa;
+  color: var(--accent-hover);
   text-decoration: none;
 }
 
@@ -53,6 +62,7 @@ a:hover {
   margin: 0;
   font-size: 2rem;
   letter-spacing: -0.03em;
+  color: #2b1d20;
 }
 
 .subtitle {
@@ -68,17 +78,21 @@ a:hover {
   background: var(--surface);
   color: var(--text);
   font-size: 0.875rem;
+  font-weight: 500;
   white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(107, 74, 72, 0.06);
 }
 
 .card {
   background: var(--surface);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+  box-shadow: 0 8px 24px rgba(110, 74, 74, 0.08);
 }
 
 .active-bar {
@@ -97,10 +111,10 @@ a:hover {
 }
 
 .badge {
-  background: rgba(139, 92, 246, 0.16);
-  color: #c4b5fd;
-  border: 1px solid rgba(139, 92, 246, 0.35);
-  padding: 2px 8px;
+  background: rgba(181, 101, 118, 0.14);
+  color: var(--accent-hover);
+  border: 1px solid rgba(181, 101, 118, 0.32);
+  padding: 2px 9px;
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
@@ -154,7 +168,7 @@ input,
 textarea {
   flex: 1;
   width: 100%;
-  background: var(--surface-2);
+  background: #fffdfb;
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -164,9 +178,15 @@ textarea {
   outline: none;
 }
 
+input::placeholder,
+textarea::placeholder {
+  color: #9e8a8a;
+}
+
 input:focus,
 textarea:focus {
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(181, 101, 118, 0.14);
 }
 
 textarea {
@@ -176,7 +196,7 @@ textarea {
 
 button {
   font-family: inherit;
-  transition: opacity 0.15s, background 0.15s;
+  transition: opacity 0.15s, background 0.15s, border-color 0.15s;
 }
 
 button:disabled {
@@ -223,10 +243,15 @@ button:disabled {
   font-size: 0.82rem;
 }
 
+.btn-ghost:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
 .btn-inline {
   background: none;
   border: none;
-  color: #c4b5fd;
+  color: var(--accent-hover);
   font-weight: 600;
   cursor: pointer;
   padding: 0;
@@ -265,15 +290,15 @@ button:disabled {
 }
 
 .alert.error {
-  background: rgba(248, 113, 113, 0.12);
-  border: 1px solid rgba(248, 113, 113, 0.35);
-  color: #fecaca;
+  background: rgba(180, 60, 71, 0.1);
+  border: 1px solid rgba(180, 60, 71, 0.28);
+  color: #8f2a34;
 }
 
 .alert.success {
-  background: rgba(34, 197, 94, 0.1);
-  border: 1px solid rgba(34, 197, 94, 0.3);
-  color: #bbf7d0;
+  background: rgba(47, 122, 77, 0.1);
+  border: 1px solid rgba(47, 122, 77, 0.28);
+  color: #215938;
 }
 
 .status-text {
@@ -289,7 +314,7 @@ button:disabled {
 }
 
 .qa-item {
-  background: var(--surface-2);
+  background: #fffdfb;
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 16px;
@@ -301,13 +326,14 @@ button:disabled {
 .qa-question {
   margin: 0;
   font-weight: 600;
-  color: #c4b5fd;
+  color: var(--accent-hover);
 }
 
 .qa-answer {
   margin: 0;
   line-height: 1.6;
   white-space: pre-wrap;
+  color: var(--text);
 }
 
 .sources {
@@ -331,7 +357,7 @@ button:disabled {
 
 .source-chunk {
   margin: 0;
-  background: var(--surface);
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px;
