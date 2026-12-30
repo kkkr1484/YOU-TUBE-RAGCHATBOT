@@ -38,7 +38,7 @@ function App() {
       });
   }, []);
 
-  const [videoUrl, setVideoUrl] = useState("");
+  const [videoUrl, setVideoUrl] = useState(DEMO_SOURCE.url);
   const [customTitle, setCustomTitle] = useState("");
   const [customTranscript, setCustomTranscript] = useState("");
   const [sourceLoading, setSourceLoading] = useState(false);
@@ -121,6 +121,7 @@ function App() {
 
   const resetToDemo = () => {
     setActiveSource(demoSource);
+    setVideoUrl(demoSource.url);
     setHistory([]);
     setError("");
     setSourceError("");

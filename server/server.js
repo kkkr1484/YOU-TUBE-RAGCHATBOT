@@ -69,9 +69,17 @@ app.post("/load-video", async (req, res) => {
       });
     }
 
-    const transcriptItems = await YoutubeTranscript.fetchTranscript(
-      `https://youtu.be/${videoId}`
-    );
+    let transcriptItems;
+    try {
+      transcriptItems = await YoutubeTranscript.fetchTranscript(
+        `https://youtu.be/${videoId}`,
+        { lang: "en" }
+      );
+    } catch {
+      transcriptItems = await YoutubeTranscript.fetchTranscript(
+        `https://youtu.be/${videoId}`
+      );
+    }
     const fullText = transcriptItems
       .map((item) => item.text)
       .join(" ")
@@ -114,7 +122,7 @@ app.post("/load-video", async (req, res) => {
 
     res.status(422).json({
       error:
-        "Could not fetch a transcript for that video (captions may be disabled or unavailable). Try the Paste Transcript tab instead.",
+        "Could not fetch that transcript from this cloud server (YouTube may restrict datacenter IPs or captions may be unavailable). Copy it from YouTube (More → Show transcript) and paste it in the Paste Transcript tab.",
       code: "TRANSCRIPT_FETCH_FAILED",
     });
   }
