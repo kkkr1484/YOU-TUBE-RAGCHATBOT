@@ -1,19 +1,28 @@
-import { YoutubeTranscript } from "youtube-transcript";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 import { Document } from "@langchain/core/documents";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import { HuggingFaceTransformersEmbeddings } from "@langchain/community/embeddings/hf_transformers";
 import { MemoryVectorStore } from "langchain/vectorstores/memory";
 
-const videoUrl =
-  "https://youtu.be/d-VKYF4Zow0?si=6vK56aBTA8bVkk_O";
-
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const transcriptPath = path.join(__dirname, "transcript.txt");
 const videoId = "d-VKYF4Zow0";
 
-const transcript =
-  await YoutubeTranscript.fetchTranscript(videoUrl);
+if (!fs.existsSync(transcriptPath)) {
+  throw new Error(
+    `Missing transcript file at ${transcriptPath}. Paste the video transcript into server/transcript.txt.`
+  );
+}
 
-const fullTranscript =
-  transcript.map(item => item.text).join(" ");
+const fullTranscript = fs.readFileSync(transcriptPath, "utf8").trim();
+
+if (!fullTranscript) {
+  throw new Error(
+    "server/transcript.txt is empty. Paste the transcript for video d-VKYF4Zow0 before starting the server."
+  );
+}
 
 const docs = [
   new Document({
