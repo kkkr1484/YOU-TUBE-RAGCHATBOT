@@ -40,10 +40,15 @@ app.post("/generate", async (req, res) => {
       answer,
     });
   } catch (error) {
-    console.error(error);
+    console.error("Error in /generate:", error?.status, error?.message || error);
 
-    res.status(500).json({
-      error: "Something went wrong",
+    const status =
+      error?.status === 401 || error?.status === 402 || error?.status === 429
+        ? error.status
+        : 500;
+
+    res.status(status).json({
+      error: error?.message || "Something went wrong",
     });
   }
 });

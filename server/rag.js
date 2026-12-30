@@ -1,9 +1,5 @@
-import dotenv from "dotenv";
-dotenv.config();
-
+import "dotenv/config";
 import OpenAI from "openai";
-import { tool } from "@langchain/core/tools";
-import { z } from "zod";
 
 import { vectorStore, videoId } from "./embeddings.js";
 
@@ -12,60 +8,46 @@ const client = new OpenAI({
   baseURL: "https://openrouter.ai/api/v1",
 });
 
-const retrieveTool = tool(
-  async ({ query }) => {
-    const retrievedDocs =
-      await vectorStore.similaritySearch(
-        query,
-        3,
-        (doc) =>
-          doc.metadata.video_id === videoId
-      );
+const MODELS = [
+  process.env.OPENROUTER_MODEL,
+  "google/gemma-4-26b-a4b-it:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "google/gemma-4-31b-it:free",
+].filter(Boolean);
 
-    return retrievedDocs
-      .map(doc => doc.pageContent)
-      .join("\n\n");
-  },
-  {
-    name: "retrieve",
-    description:
-      "Retrieve relevant transcript chunks",
-    schema: z.object({
-      query: z.string(),
-    }),
-  }
-);
+export async function askQuestion(question) {
+  const retrievedDocs = await vectorStore.similaritySearch(
+    question,
+    3,
+    (doc) => doc.metadata.video_id === videoId
+  );
 
-export async function askQuestion(
-  question
-) {
-  const context =
-    await retrieveTool.invoke({
-      query: question,
-    });
+  const context = retrievedDocs.map((doc) => doc.pageContent).join("\n\n");
 
-  const response =
-    await client.chat.completions.create({
-      model:
-        "meta-llama/llama-3.1-8b-instruct",
-      messages: [
-        {
-          role: "user",
-          content: `
-Context:
+  const prompt = `Context:
 ${context}
 
 Question:
 ${question}
 
-Answer only using the provided context.
-`,
-        },
-      ],
-    });
+Answer only using the provided context. If the answer is not in the context, say you couldn't find it in the video transcript.`;
 
-  return response
-    .choices[0]
-    .message
-    .content;
+  let lastError;
+  for (const model of MODELS) {
+    try {
+      const response = await client.chat.completions.create({
+        model,
+        messages: [{ role: "user", content: prompt }],
+      });
+
+      const content = response?.choices?.[0]?.message?.content;
+      if (content) return content;
+      lastError = new Error(`Empty response from model ${model}`);
+    } catch (err) {
+      lastError = err;
+      console.error(`Model ${model} failed:`, err?.status, err?.message);
+    }
+  }
+
+  throw lastError || new Error("All configured OpenRouter models failed.");
 }
